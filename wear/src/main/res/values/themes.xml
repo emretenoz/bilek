@@ -1,0 +1,6 @@
+<resources>
+    <!-- Soldan kaydırıp kapatma, telefona gönderilecek kaydırmalarla çakışır; kapalı. -->
+    <style name="Theme.Bilek.Wear" parent="android:Theme.DeviceDefault">
+        <item name="android:windowSwipeToDismiss">false</item>
+    </style>
+</resources>
