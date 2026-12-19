@@ -1,0 +1,56 @@
+package com.etenoz.bilek.protocol
+
+import kotlin.math.hypot
+
+data class Viewport(val left:Float,val top:Float,val width:Float,val height:Float) {
+    fun point(x:Float,y:Float):Pair<Float,Float>? {
+        val u=(x-left)/width
+        val v=(y-top)/height
+        return if (u in 0f..1f && v in 0f..1f) u to v else null
+    }
+}
+fun fit(w:Int,h:Int,sourceWidth:Int,sourceHeight:Int):Viewport {
+    val scale=minOf(w,h)/hypot(sourceWidth.toFloat(),sourceHeight.toFloat())
+    val width=sourceWidth*scale
+    val height=sourceHeight*scale
+    return Viewport((w-width)/2,(h-height)/2,width,height)
+}
+
+class Flow(private val wifi:Boolean) {
+    private val maxQuality=if(wifi) 55 else 35
+    private val interval=if(wifi) 100L else 334L
+    private var waiting:Int?=null
+    private var sent=0L
+    private var next=0L
+    private var stable=0
+    private var previous:ByteArray?=null
+    @Volatile var quality=maxQuality
+        private set
+
+    @Synchronized fun ready(now:Long)=waiting==null && now>=next
+    @Synchronized fun expired(now:Long)=waiting!=null && now-sent>6000
+    @Synchronized fun offer(id:Int,bytes:ByteArray,now:Long):Boolean {
+        if (!ready(now)) return false
+        next=now+interval*(1+(maxQuality-quality)/10)
+        if (bytes.contentEquals(previous)) return false
+        previous=bytes
+        waiting=id
+        sent=now
+        return true
+    }
+    @Synchronized fun ack(id:Int,now:Long):Boolean {
+        if (waiting!=id) return false
+        waiting=null
+        val delay=now-sent
+        if (delay>interval*2) {
+            quality=(quality-10).coerceAtLeast(maxQuality-20)
+            stable=0
+        } else if (delay<=interval) {
+            if (++stable>=5) {
+                quality=(quality+5).coerceAtMost(maxQuality)
+                stable=0
+            }
+        } else stable=0
+        return true
+    }
+}

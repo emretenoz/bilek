@@ -113,7 +113,15 @@ class CaptureService:Service() {
             val source=ImageReader.newInstance(width,height,PixelFormat.RGBA_8888,3)
             reader=source
             viewer.offer(h)
-            source.setOnImageAvailableListener({ r ->
+            val encoder=Handler(worker.looper)
+            var scheduled=false
+            fun consume(r:ImageReader) {
+                if (reader!==r || scheduled) return
+                if (!viewer.ready()) {
+                    scheduled=true
+                    encoder.postDelayed({ scheduled=false; consume(r) },40)
+                    return
+                }
                 try {
                     r.acquireLatestImage()?.use { image ->
                         if (reader!==r || !viewer.ready()) return@use
@@ -129,7 +137,8 @@ class CaptureService:Service() {
                         if (reader===r) viewer.offer(Frame(h.epoch,++sequence,width,height,output.toByteArray()))
                     }
                 } catch (_:Exception) { main.post { if (reader===r) revoke() } }
-            },Handler(worker.looper))
+            }
+            source.setOnImageAvailableListener({ consume(it) },encoder)
             if (display==null) {
                 display=requireNotNull(projection!!.createVirtualDisplay("Bilek",width,height,dpi,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,source.surface,null,main))
@@ -161,6 +170,7 @@ class CaptureService:Service() {
         status="Paylaşım hazır • Saat bekleniyor"
     }
     private fun revoke() {
+        if (projection==null && !running) { stopSelf(); return }
         session?.offer(PermissionNeeded)
         pause()
         current=null

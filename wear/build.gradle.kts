@@ -51,6 +51,7 @@ android {
 dependencies {
     implementation(project(":protocol"))
     implementation(project(":link"))
+    implementation("androidx.wear:wear:1.3.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))

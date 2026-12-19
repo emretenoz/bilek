@@ -1,5 +1,6 @@
 package com.etenoz.bilek.phone
 
+import android.os.SystemClock.elapsedRealtime
 import android.os.Handler
 import android.os.Looper
 import com.etenoz.bilek.link.*
@@ -15,12 +16,18 @@ class PhoneHost(private val service:CaptureService):Closeable {
     fun start()=host.start()
     private inner class Remote(val link:Session):CaptureService.Viewer {
         override val edge=if(link.wifi) 480 else 240
-        override val quality=if(link.wifi) 55 else 35
-        @Volatile var pending:Int?=null
-        override fun ready()=pending==null && active===this && !link.closed
-        override fun offer(p:Packet) {
+        private val flow=Flow(link.wifi)
+        override val quality get()=flow.quality
+        @Volatile private var epoch=0
+        override fun ready():Boolean {
+            if (flow.expired(elapsedRealtime())) link.close()
+            return flow.ready(elapsedRealtime()) && active===this && !link.closed
+        }
+        fun ack(id:Int) { require(flow.ack(id,elapsedRealtime())) }
+        @Synchronized override fun offer(p:Packet) {
             if (active!==this) return
-            if (p is Frame) pending=p.id
+            if (p is Hello) epoch=p.epoch
+            if (p is Frame && (p.epoch!=epoch || !flow.offer(p.id,p.jpeg,elapsedRealtime()))) return
             link.send(p)
         }
     }
@@ -43,7 +50,7 @@ class PhoneHost(private val service:CaptureService):Closeable {
                 } else {
                     check(active===remote)
                     when(p) {
-                        is Ack -> { require(remote.pending==p.id); remote.pending=null }
+                        is Ack -> remote.ack(p.id)
                         is Command -> main.post { if (active===remote) service.command(remote,p) }
                         else -> error("Yön")
                     }
