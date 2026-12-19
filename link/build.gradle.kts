@@ -9,3 +9,4 @@ android {
     }
 }
 dependencies { implementation(project(":protocol")) }
+dependencies { testImplementation(libs.junit) }

@@ -40,6 +40,25 @@ class Identity(context:Context) {
         val store=keys()
         val cert=store.getCertificate(ALIAS) as X509Certificate
         val key=store.getKey(ALIAS,null) as PrivateKey
+        val socket=Credentials(cert,key).handshake(raw,client,saved,pairing)
+        val remote=fingerprint(socket.session.peerCertificates.first() as X509Certificate)
+        check(trusted(saved,remote,pairing))
+        if (pairing) {
+            socket.soTimeout=65000
+            check(approve(code(fingerprint(cert),remote)))
+            socket.outputStream.apply { write(1); flush() }
+            check(socket.inputStream.read()==1 && pin==null)
+            check(prefs.edit().putString("pin",remote).putString("address",pairAddress).commit())
+        } else check(pin==remote)
+        socket.soTimeout=6500
+        return socket
+    }
+}
+
+internal class Credentials(private val cert:X509Certificate,private val key:PrivateKey) {
+    val pin get()=fingerprint(cert)
+    fun handshake(raw:Socket,client:Boolean,saved:String?,pairing:Boolean):SSLSocket {
+        check(pairing==(saved==null))
         val km=object:X509ExtendedKeyManager() {
             override fun getPrivateKey(alias:String?)=key
             override fun getCertificateChain(alias:String?)=arrayOf(cert)
@@ -65,16 +84,6 @@ class Identity(context:Context) {
         socket.enabledProtocols=arrayOf("TLSv1.3")
         socket.soTimeout=5000
         socket.startHandshake()
-        val remote=fingerprint(socket.session.peerCertificates.first() as X509Certificate)
-        check(trusted(saved,remote,pairing))
-        if (pairing) {
-            socket.soTimeout=65000
-            check(approve(code(fingerprint(cert),remote)))
-            socket.outputStream.apply { write(1); flush() }
-            check(socket.inputStream.read()==1 && pin==null)
-            check(prefs.edit().putString("pin",remote).putString("address",pairAddress).commit())
-        } else check(pin==remote)
-        socket.soTimeout=6500
         return socket
     }
 }

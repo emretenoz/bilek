@@ -1,5 +1,5 @@
 # Bilek • Yerel yayın ve kontrol
-19 Aralık 2026 · Onay önerisi · Temel bf27e19
+19 Aralık 2026 · Onaylandı · Temel bf27e19
 
 ## Kullanım ve sınırlar
 Kullanıcı kilidi açık Android telefonda erişilebilirliği etkinleştirir ve tüm ekran paylaşımına izin verir. Galaxy Watch8'de uygulamayı açar, telefon ekranını görür, dokunur, kaydırır veya geri gider. Telefonda kalıcı bildirim ve durdurma eylemi bulunur. Denetim yalnızca kullanıcı onaylı aktif yayın sırasında açıktır. Ses, yazı girişi, kilit açma, korumalı içeriği yakalama, mağaza dağıtımı ve iOS uygulaması kapsam dışı. Eski tasarımdaki yakınlaştırma, bezel ve ek tuşlar temel akıştan sonra gelir.

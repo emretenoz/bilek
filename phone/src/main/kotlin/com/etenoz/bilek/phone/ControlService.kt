@@ -34,7 +34,6 @@ class ControlService: AccessibilityService() {
                 path.lineTo(pixel(c.u,h.width),pixel(c.v,h.height))
                 c.ms.toLong()
             }
-            else -> return
         }
         dispatchGesture(GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path,0,duration)).build(),null,null)

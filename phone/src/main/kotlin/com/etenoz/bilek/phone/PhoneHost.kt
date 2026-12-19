@@ -26,7 +26,7 @@ class PhoneHost(private val service:CaptureService):Closeable {
         fun ack(id:Int) { require(flow.ack(id,elapsedRealtime())) }
         @Synchronized override fun offer(p:Packet) {
             if (active!==this) return
-            if (p is Hello) epoch=p.epoch
+            if (p is Hello) { flow.resetGeometry(); epoch=p.epoch }
             if (p is Frame && (p.epoch!=epoch || !flow.offer(p.id,p.jpeg,elapsedRealtime()))) return
             link.send(p)
         }

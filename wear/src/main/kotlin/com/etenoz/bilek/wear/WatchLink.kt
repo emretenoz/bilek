@@ -47,22 +47,27 @@ class WatchLink(private val context:Context,private val update:(Session?,String,
         try {
             if (!open) { pipe.close(); return }
             val next=Session(pipe,identity,true)
-            synchronized(this) {
-                if (!open) { next.close(); return }
-                val old=active
-                active=next
-                old?.close()
-            }
+            val ready=java.util.concurrent.CountDownLatch(1)
             val mode=if(next.wifi) "Wi-Fi" else "Bluetooth"
-            report(next,mode)
             next.send(Start)
             thread(isDaemon=true) {
                 try {
                     next.run { p ->
                         require(p is Hello || p is Frame || p===PermissionNeeded)
+                        if (ready.count!=0L) {
+                            require(p is Hello)
+                            synchronized(this) {
+                                check(open && !next.closed)
+                                val old=active
+                                active=next
+                                old?.close()
+                            }
+                            ready.countDown()
+                        }
                         report(next,mode,p)
                     }
                 } catch (_:Exception) {} finally {
+                    ready.countDown()
                     synchronized(this) {
                         if (active===next) {
                             active=null
@@ -71,6 +76,7 @@ class WatchLink(private val context:Context,private val update:(Session?,String,
                     }
                 }
             }
+            if (!ready.await(5,java.util.concurrent.TimeUnit.SECONDS)) next.close()
         } catch (_:Exception) { pipe.close() }
     }
     @Synchronized override fun close() {

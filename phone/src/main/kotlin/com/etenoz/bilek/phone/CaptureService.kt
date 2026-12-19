@@ -21,8 +21,7 @@ class CaptureService:Service() {
     companion object {
         var running by mutableStateOf(false)
         var status by mutableStateOf("Paylaşım kapalı")
-        var current:CaptureService? = null
-            private set
+
     }
     private var host:PhoneHost?=null
     private val main = Handler(Looper.getMainLooper())
@@ -82,14 +81,17 @@ class CaptureService:Service() {
                 }
             },main)
             running=true
-            current=this
             host=PhoneHost(this).also { it.start() }
             status="Paylaşım hazır • Saat bekleniyor"
         } catch (_:Exception) { revoke() }
         return START_NOT_STICKY
     }
 
-    private fun bounds() = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+    private val displayContext by lazy {
+        val screen=requireNotNull(getSystemService(DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY))
+        createDisplayContext(screen).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION,null)
+    }
+    private fun bounds() = displayContext.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
     private fun unlocked() = !getSystemService(KeyguardManager::class.java).isKeyguardLocked &&
         getSystemService(PowerManager::class.java).isInteractive
 
@@ -99,7 +101,7 @@ class CaptureService:Service() {
     }
 
     fun attach(viewer:Viewer) {
-        if (projection==null || !unlocked()) { revoke(); return }
+        if (revoked || projection==null || !unlocked()) { revoke(); return }
         pause()
         session=viewer
         val b = bounds()
@@ -169,16 +171,17 @@ class CaptureService:Service() {
         if (old!=null) Handler(worker.looper).post { old.close() }
         status="Paylaşım hazır • Saat bekleniyor"
     }
+    private var revoked=false
     private fun revoke() {
-        if (projection==null && !running) { stopSelf(); return }
+        if (revoked) return
+        revoked=true
         session?.offer(PermissionNeeded)
         pause()
-        current=null
         stopSelf()
     }
     override fun onDestroy() {
+        revoked=true
         host?.close()
-        current=null
         pause()
         display?.release()
         projection?.stop()

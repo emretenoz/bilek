@@ -44,6 +44,7 @@ class Pairing(private val context:Context,private val update:(String,Confirmatio
                 notice("Kodlar aynı mı?",q)
                 !closed && q.await() && !closed
             }
+            p.finishWrites()
             host?.close()
             notice("Eşleşti")
         } catch (_:Exception) { notice("Eşleşme iptal edildi veya bağlantı kesildi") }

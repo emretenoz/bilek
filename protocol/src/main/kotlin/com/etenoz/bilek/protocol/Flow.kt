@@ -3,6 +3,7 @@ package com.etenoz.bilek.protocol
 import kotlin.math.hypot
 
 data class Viewport(val left:Float,val top:Float,val width:Float,val height:Float) {
+    fun exitCenter(w:Int,h:Int)=if (width>height) w*.5f to h*.875f else w*.875f to h*.5f
     fun point(x:Float,y:Float):Pair<Float,Float>? {
         val u=(x-left)/width
         val v=(y-top)/height
@@ -19,6 +20,13 @@ fun fit(w:Int,h:Int,sourceWidth:Int,sourceHeight:Int):Viewport {
 class Flow(private val wifi:Boolean) {
     private val maxQuality=if(wifi) 55 else 35
     private val interval=if(wifi) 100L else 334L
+    private var obsolete:Int?=null
+    @Synchronized fun resetGeometry() {
+        if (waiting!=null) obsolete=waiting
+        waiting=null
+        previous=null
+        next=0L
+    }
     private var waiting:Int?=null
     private var sent=0L
     private var next=0L
@@ -39,6 +47,7 @@ class Flow(private val wifi:Boolean) {
         return true
     }
     @Synchronized fun ack(id:Int,now:Long):Boolean {
+        if (obsolete==id) { obsolete=null; return true }
         if (waiting!=id) return false
         waiting=null
         val delay=now-sent

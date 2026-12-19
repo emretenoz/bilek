@@ -20,11 +20,15 @@ private const val TYPE="_bilek._tcp."
 private fun Context.adapter()=requireNotNull(getSystemService(BluetoothManager::class.java).adapter)
 fun pairedDevices(context:Context)=context.adapter().bondedDevices.map { (it.name ?: "Android") to it.address }
 
-class Pipe(val raw:Socket,val radio:BluetoothSocket?=null):Closeable {
+class Pipe(val raw:Socket,val radio:BluetoothSocket?=null,private val drain:CountDownLatch?=null):Closeable {
     val wifi get()=radio==null
     override fun close() {
         runCatching { raw.close() }
-        runCatching { radio?.close() }
+        if (radio!=null) timer.schedule({ runCatching { radio?.close() } },1,TimeUnit.SECONDS)
+    }
+    fun finishWrites() {
+        val pending=drain ?: return
+        runCatching { raw.shutdownOutput(); pending.await(800,TimeUnit.MILLISECONDS) }
     }
 }
 
@@ -41,13 +45,17 @@ private fun bridge(bt:BluetoothSocket):Pipe {
         }
         tcp.tcpNoDelay=true
         pump.tcpNoDelay=true
-        fun relay(input:InputStream,output:OutputStream) = thread(isDaemon=true) {
-            try { input.copyTo(output) } catch (_:IOException) {}
-            finally { runCatching { pump.close() }; runCatching { bt.close() } }
+        val sent=CountDownLatch(1)
+        fun relay(input:InputStream,output:OutputStream,outbound:Boolean=false) = thread(isDaemon=true) {
+            try { input.copyTo(output); output.flush() } catch (_:IOException) {}
+            finally {
+                if (outbound) sent.countDown()
+                else { runCatching { pump.close() }; runCatching { bt.close() } }
+            }
         }
         relay(bt.inputStream,pump.getOutputStream())
-        relay(pump.getInputStream(),bt.outputStream)
-        return Pipe(tcp,bt)
+        relay(pump.getInputStream(),bt.outputStream,true)
+        return Pipe(tcp,bt,sent)
     } catch(e:Exception) { tcp.close(); bt.close(); throw e }
 }
 
@@ -124,7 +132,7 @@ class Host(private val context:Context,private val accept:(Pipe)->Unit):Closeabl
                         while(open && context.wifi()==net && context.local(net)==local) {
                             try {
                                 val s=server.accept()
-                                if (IpPrefix(local.address,local.prefixLength).contains(s.inetAddress)) {
+                                if (sameSubnet(local.address.address,local.prefixLength,s.inetAddress.address)) {
                                     s.tcpNoDelay=true
                                     deliver(Pipe(s))
                                 } else s.close()
@@ -162,7 +170,7 @@ fun discover(context:Context):Pipe? {
                 override fun onServiceResolved(i:NsdServiceInfo) {
                     busy.set(false)
                     val ips=if (Build.VERSION.SDK_INT>=34) i.hostAddresses else listOfNotNull(i.host)
-                    ips.firstOrNull { IpPrefix(local.address,local.prefixLength).contains(it) }
+                    ips.firstOrNull { sameSubnet(local.address.address,local.prefixLength,it.address) }
                         ?.let { results.offer(InetSocketAddress(it,i.port)) }
                 }
             })

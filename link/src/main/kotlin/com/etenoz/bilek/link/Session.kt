@@ -21,7 +21,7 @@ class Session(private val pipe:Pipe,identity:Identity,client:Boolean):Closeable 
                 while(!closed) {
                     val p=queue.poll(2,TimeUnit.SECONDS) ?: Pulse
                     Wire.write(tls.outputStream,p)
-                    if (p===Stop || p===PermissionNeeded) break
+                    if (p===Stop || p===PermissionNeeded) { pipe.finishWrites(); break }
                 }
             } catch (_:Exception) {} finally { close() }
         }

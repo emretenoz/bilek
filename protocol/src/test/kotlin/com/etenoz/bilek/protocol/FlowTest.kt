@@ -35,4 +35,20 @@ class FlowTest {
         }
         assertEquals(35,f.quality)
     }
+    @Test fun rotationDropsOldWaitAndImageCache() {
+        val f=Flow(true)
+        assertTrue(f.offer(1,byteArrayOf(1),0))
+        f.resetGeometry()
+        assertTrue(f.offer(2,byteArrayOf(1),1))
+        assertTrue(f.ack(1,2))
+        assertFalse(f.ready(400))
+        assertTrue(f.ack(2,410))
+    }
+    @Test fun exitNeverHitsImage() {
+        for ((w,h) in listOf(200 to 480,480 to 200,400 to 400)) {
+            val rect=fit(400,400,w,h)
+            val (x,y)=rect.exitCenter(400,400)
+            assertNull(rect.point(x,y))
+        }
+    }
 }

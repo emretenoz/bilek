@@ -29,10 +29,11 @@ class ScreenView(context:Context):View(context) {
         paint.color=Color.rgb(151,232,203)
         paint.textAlign=Paint.Align.CENTER
         paint.textSize=width*.044f
-        canvas.drawText(if(p.mode=="Wi-Fi") "Wi-Fi" else "BT",width*.135f,height*.49f,paint)
-        if(!p.hello.control) canvas.drawText("İzle",width*.135f,height*.56f,paint)
+        val (x,y)=r.exitCenter(width,height)
+        canvas.drawText(if(p.mode=="Wi-Fi") "Wi-Fi" else "BT",width-x,height-y,paint)
+        if(!p.hello.control) canvas.drawText("İzle",width-x,height-y+width*.052f,paint)
         paint.textSize=width*.06f
-        canvas.drawText("Çık",width*.865f,height*.52f,paint)
+        canvas.drawText("Çık",x,y+width*.02f,paint)
         if (drawn!==p) {
             drawn=p
             p.session.send(Ack(p.frame.id))
@@ -54,7 +55,8 @@ class ScreenView(context:Context):View(context) {
                 if (from.session!==p.session || from.hello!=p.hello) return true
                 val a=start
                 if (a==null) {
-                    if (e.x>width*.76f && e.y in height*.36f..height*.64f) leave()
+                    val (x,y)=r.exitCenter(width,height)
+                    if (hypot(e.x-x,e.y-y)<width*.12f) leave()
                     return true
                 }
                 if (!p.hello.control) return true
