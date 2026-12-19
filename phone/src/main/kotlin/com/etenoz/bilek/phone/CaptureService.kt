@@ -24,6 +24,7 @@ class CaptureService:Service() {
         var current:CaptureService? = null
             private set
     }
+    private var host:PhoneHost?=null
     private val main = Handler(Looper.getMainLooper())
     private val worker = HandlerThread("Bilek JPEG")
     private var projection:MediaProjection? = null
@@ -82,6 +83,7 @@ class CaptureService:Service() {
             },main)
             running=true
             current=this
+            host=PhoneHost(this).also { it.start() }
             status="Paylaşım hazır • Saat bekleniyor"
         } catch (_:Exception) { revoke() }
         return START_NOT_STICKY
@@ -165,6 +167,7 @@ class CaptureService:Service() {
         stopSelf()
     }
     override fun onDestroy() {
+        host?.close()
         current=null
         pause()
         display?.release()

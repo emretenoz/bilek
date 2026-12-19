@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "bilek"
 include(":protocol", ":phone", ":wear")
+include(":link")

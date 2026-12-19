@@ -50,6 +50,7 @@ android {
 
 dependencies {
     implementation(project(":protocol"))
+    implementation(project(":link"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))
