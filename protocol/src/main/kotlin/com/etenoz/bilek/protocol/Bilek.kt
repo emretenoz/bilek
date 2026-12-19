@@ -15,7 +15,6 @@ object Bilek {
 /**
  * Protokoldeki mesaj türleri ve kablodaki 1 baytlık kodları.
  * Kodlar sabittir; bir türün kodu sonradan değiştirilmemeli.
- * Gövde kodlama/çözme Aşama 3'te eklenecek.
  */
 enum class MessageType(val code: Byte) {
     HELLO(0x01),
@@ -27,7 +26,7 @@ enum class MessageType(val code: Byte) {
     SCROLL(0x13),
     KEY(0x14),
     START(0x20),
-    STOP(0x21);
+    STOP(0x21), PULSE(0x22), PERMISSION(0x23);
 
     companion object {
         private val byCode = entries.associateBy { it.code }
