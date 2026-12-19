@@ -18,7 +18,7 @@ class FlowTest {
         assertFalse(flow.ready(500))
         assertFalse(flow.ack(2,510))
         assertTrue(flow.ack(1,520))
-        assertTrue(flow.quality<55)
+        assertEquals(65,flow.quality)
         assertFalse(flow.offer(2,byteArrayOf(2),1000))
         assertTrue(flow.offer(3,byteArrayOf(3),1500))
     }
@@ -50,5 +50,25 @@ class FlowTest {
             val (x,y)=rect.exitCenter(400,400)
             assertNull(rect.point(x,y))
         }
+    }
+    @Test fun wifiDetailAndFrameBudget() {
+        val f=Flow(true)
+        assertEquals(960,f.edge)
+        assertEquals(75,f.quality)
+        assertTrue(f.offer(1,byteArrayOf(1),0))
+        assertTrue(f.ack(1,32))
+        assertEquals(18L,f.waitMillis(32))
+        assertTrue(f.ready(50))
+        assertEquals(240,Flow(false).edge)
+    }
+    @Test fun zoomAndPanKeepInputAligned() {
+        val centered=zoom(480,480,444,960,.5f,.5f)
+        assertEquals(480f,centered.width,0.1f)
+        assertEquals(.5f,centered.point(240f,240f)!!.second,.001f)
+        val top=zoom(480,480,444,960,0f,0f)
+        assertEquals(0f,top.point(240f,240f)!!.second,.001f)
+        val bottom=zoom(480,480,444,960,1f,1f)
+        assertEquals(1f,bottom.point(240f,240f)!!.second,.001f)
+        assertEquals(480f,zoom(480,480,960,444,.5f,.5f).height,.1f)
     }
 }

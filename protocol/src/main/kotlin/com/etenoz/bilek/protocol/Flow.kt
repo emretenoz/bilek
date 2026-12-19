@@ -17,9 +17,21 @@ fun fit(w:Int,h:Int,sourceWidth:Int,sourceHeight:Int):Viewport {
     return Viewport((w-width)/2,(h-height)/2,width,height)
 }
 
+fun zoom(w:Int,h:Int,sourceWidth:Int,sourceHeight:Int,cx:Float,cy:Float):Viewport {
+    val scale=maxOf(w.toFloat()/sourceWidth,h.toFloat()/sourceHeight)
+    val width=sourceWidth*scale
+    val height=sourceHeight*scale
+    return Viewport(w/2f-width*cx.coerceIn(0f,1f),h/2f-height*cy.coerceIn(0f,1f),width,height)
+}
+
 class Flow(private val wifi:Boolean) {
-    private val maxQuality=if(wifi) 55 else 35
-    private val interval=if(wifi) 100L else 334L
+    val edge=if(wifi) 960 else 240
+    @Synchronized fun waitMillis(now:Long):Long {
+        if (next>now) return next-now
+        return if (wifi) 8L else 35L
+    }
+    private val maxQuality=if(wifi) 75 else 35
+    private val interval=if(wifi) 50L else 334L
     private var obsolete:Int?=null
     @Synchronized fun resetGeometry() {
         if (waiting!=null) obsolete=waiting

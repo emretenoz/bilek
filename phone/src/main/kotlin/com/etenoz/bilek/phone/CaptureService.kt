@@ -38,6 +38,7 @@ class CaptureService:Service() {
         val quality:Int
         fun offer(p:Packet)
         fun ready():Boolean
+        fun waitMillis():Long
     }
 
     private val screen = object:BroadcastReceiver() {
@@ -116,12 +117,18 @@ class CaptureService:Service() {
             reader=source
             viewer.offer(h)
             val encoder=Handler(worker.looper)
+            val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+            val output=ByteArrayOutputStream(65536)
+            var padded:Bitmap?=null
+            val canvas=android.graphics.Canvas(bitmap)
+            val area=android.graphics.Rect(0,0,width,height)
+            val copy=android.graphics.Paint().apply { isFilterBitmap=false }
             var scheduled=false
             fun consume(r:ImageReader) {
                 if (reader!==r || scheduled) return
                 if (!viewer.ready()) {
                     scheduled=true
-                    encoder.postDelayed({ scheduled=false; consume(r) },40)
+                    encoder.postDelayed({ scheduled=false; consume(r) },viewer.waitMillis())
                     return
                 }
                 try {
@@ -129,13 +136,15 @@ class CaptureService:Service() {
                         if (reader!==r || !viewer.ready()) return@use
                         val plane=image.planes[0]
                         val stride=plane.rowStride/plane.pixelStride
-                        val padded=Bitmap.createBitmap(stride,height,Bitmap.Config.ARGB_8888)
-                        padded.copyPixelsFromBuffer(plane.buffer)
-                        val bitmap=Bitmap.createBitmap(padded,0,0,width,height)
-                        val output=ByteArrayOutputStream()
-                        bitmap.compress(Bitmap.CompressFormat.JPEG,viewer.quality,output)
-                        if (padded!==bitmap) padded.recycle()
-                        bitmap.recycle()
+                        if (stride==width) bitmap.copyPixelsFromBuffer(plane.buffer)
+                        else {
+                            val temp=padded?.takeIf { it.width==stride }
+                                ?: Bitmap.createBitmap(stride,height,Bitmap.Config.ARGB_8888).also { padded=it }
+                            temp.copyPixelsFromBuffer(plane.buffer)
+                            canvas.drawBitmap(temp,area,area,copy)
+                        }
+                        output.reset()
+                        check(bitmap.compress(Bitmap.CompressFormat.JPEG,viewer.quality,output))
                         if (reader===r) viewer.offer(Frame(h.epoch,++sequence,width,height,output.toByteArray()))
                     }
                 } catch (_:Exception) { main.post { if (reader===r) revoke() } }

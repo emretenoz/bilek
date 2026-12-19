@@ -19,3 +19,8 @@ Her APK apksigner ile doğrulandı. Paket adı com.etenoz.bilek, minSdk 30 ve he
 SM-S942B ve SM-L330 üzerinde önceki sürümün Bluetooth bağlantısı kurulurken Android Keystore imzalama aşamasında INCOMPATIBLE_DIGEST hatası oluştu. Conscrypt'in önceden hesaplanmış TLS özetini imzalayabilmesi için yeni anahtar takma adı ve DIGEST_NONE yetkisi kullanıldı. TLS 1.3 ve karşılıklı açık anahtar doğrulaması korunuyor.
 
 Temiz derleme, lint ve 26 otomatik test geçti. Her iki cihazda 0.1.1 kurulumu ve açılışı doğrulandı. Telefon eşleşmeyi bildirdi, saat paylaşım bekleme durumuna geçti. Ekran paylaşımı, kontrol ve bağlantı geçişleri bu doğrulamaya dahil değil.
+
+## 0.1.2 • Görüntü ve yakınlaştırma
+0.1.1 ile kullanıcı görüntü aldığını bildirdi. Cihaz kayıtlarında 111×240 Bluetooth ve ardından 222×480 Wi-Fi yakalama gözlendi. Kullanıcı yavaşlık ve küçük görüntü bildirdi.
+
+0.1.2 temiz derleme, lint ve 28 otomatik testten geçti. Wi-Fi uzun kenarı 960 px ve JPEG başlangıç kalitesi 75. Bekleme alt sınırı 50 ms, en fazla 20 fps hedefleniyor. Bunlar ölçülmüş performans değerleri değildir. Bluetooth 240 px ve yaklaşık 3 fps. Daha yüksek çözünürlük ve hız Wi-Fi verisini ve pil kullanımını artırabilir. Hareketli görüntüde hız, iki parmakla gezinme ve dokunma doğruluğu cihazda tekrar ölçülmeli.

@@ -15,7 +15,8 @@ class PhoneHost(private val service:CaptureService):Closeable {
     @Volatile private var stopped=false
     fun start()=host.start()
     private inner class Remote(val link:Session):CaptureService.Viewer {
-        override val edge=if(link.wifi) 480 else 240
+        override val edge get()=flow.edge
+        override fun waitMillis()=flow.waitMillis(elapsedRealtime())
         private val flow=Flow(link.wifi)
         override val quality get()=flow.quality
         @Volatile private var epoch=0
