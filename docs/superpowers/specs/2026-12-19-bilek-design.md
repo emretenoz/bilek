@@ -1,4 +1,6 @@
 # Bilek • Yerel yayın ve kontrol
+
+> Bu belge tasarım aşamasındaki kararları kaydeder. Güncel kurulum, bağlantı yolları ve görüntü ayarları için [0.1.2 kullanım kılavuzuna](../../../README.md) bakın.
 19 Aralık 2026 · Onaylandı · Temel bf27e19
 
 ## Kullanım ve sınırlar

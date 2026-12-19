@@ -1,6 +1,15 @@
 # Gerçek cihaz kabul listesi
 
-0.1.1 ile kurulum, açılış ve ilk eşleşme doğrulandı. Diğer denemeler bekliyor. Telefon ve saat modeli, işletim sistemi, APK sürümü, ağ türü ve gözlenen sonucu kaydedin. Denemelerde hassas içerik kullanmayın.
+## Gözlenen sonuçlar
+
+| Sürüm | Samsung SM-S942B ve Galaxy Watch8 SM-L330 |
+|---|---|
+| 0.1.1 | Eşleşme, canlı görüntü ve Bluetooth’tan Wi-Fi’a geçiş gözlendi. |
+| 0.1.2 | İki cihazda kurulum ve açılış doğrulandı. Eş kayıtları korundu. Saatte yakınlaştırma denendi. |
+
+## Tekrarlanacak kabul testleri
+
+Aşağıdaki tabloda beklenen davranışlar yer alır. Her satır için sonucu ayrıca kaydedin. Telefon ve saat modeli, işletim sistemi, APK sürümü, ağ türü ve gözlenen sonucu kaydedin. Denemelerde hassas içerik kullanmayın.
 
 | Deneme | Beklenen sonuç |
 |---|---|
@@ -11,6 +20,7 @@
 | WAN kablosu çıkarılmış ortak Wi-Fi, mobil veri kapalı | Wi-Fi ibaresi, yayın ve kontrol çalışır. |
 | Farklı Wi-Fi veya saatte Wi-Fi kapalı | BT ibaresi, düşük çözünürlük ve kontrol çalışır. Wi-Fi geri gelince yüksek kaliteye döner. |
 | İki bağlantıyı da kesip geri açma | Eski kare silinir, yeniden denenir. Eski dokunmalar yürütülmez. |
+| Yakınlaştırma ve taşıma | **+** ile büyütün. İki parmakla farklı bir bölgeye gidin. Telefonun içeriği kaymamalı. Tek parmakla görünür bir düğmeye dokununca doğru hedef çalışmalı. **−** tüm ekranı geri getirmeli. |
 | Saatte köşelere ve boş alana dokunma | Sadece görüntü içindeki dokunmalar doğru noktaya gider. |
 | Liste kaydırma, geri, döndürme ve Çık | Telefon listeyi kaydırır. Geri telefona gider. Yatay görünümde Çık üst üste binmez. |
 | Saat arka planı, ambient, yeniden açma | Aktarım durur ve izin geçerliyse yeniden başlar. |

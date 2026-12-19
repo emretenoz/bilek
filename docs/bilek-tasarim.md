@@ -1,5 +1,7 @@
 # Bilek — Galaxy Watch'tan telefon ekranı izleme ve kontrol
 
+> Bu belge tasarım aşamasındaki kararları kaydeder. Güncel kurulum, bağlantı yolları ve görüntü ayarları için [0.1.2 kullanım kılavuzuna](../README.md) bakın.
+
 18 Aralık 2026 · Emre Tenöz
 
 ## Amaç ve kapsam
