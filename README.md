@@ -11,7 +11,7 @@ Bilek, Android telefonun ekranını Galaxy Watch’ta gösterir. Saatten bir dü
 
 Her cihaza yalnızca kendi APK’sını yükleyin. Bunlar kişisel test için hazırlanmış debug paketleridir. [Sürüm notları](https://github.com/emretenoz/bilek/releases/tag/v0.1.2) · [SHA-256 dosyası](https://github.com/emretenoz/bilek/releases/download/v0.1.2/SHA256SUMS.txt)
 
-**Cihaz durumu** · Samsung SM-S942B ve Galaxy Watch8 (SM-L330) üzerinde eşleştirme ve canlı görüntü doğrulandı. 0.1.2 iki cihaza da kuruldu. Bu sürümün gerçek kare hızı, gecikmesi ve pil tüketimi henüz ölçülmedi. [Doğrulama kaydı](docs/dogrulama.md) · [Cihaz testleri](docs/cihaz-testi.md)
+**Cihaz durumu** · Bir Samsung telefon ve Galaxy Watch üzerinde eşleştirme ve canlı görüntü doğrulandı. 0.1.2 iki cihaza da kuruldu. Bu sürümün gerçek kare hızı, gecikmesi ve pil tüketimi henüz ölçülmedi. [Doğrulama kaydı](docs/dogrulama.md) · [Cihaz testleri](docs/cihaz-testi.md)
 
 <a id="ilk-baglanti"></a>
 ## İlk bağlantı
