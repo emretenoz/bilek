@@ -1,6 +1,6 @@
 # Bilek
 
-Galaxy Watch8 üzerinden Android telefonun ekranını görüntüleyen ve dokunma, kaydırma, geri işlemlerini ileten kişisel MVP. Android ve Wear OS için minimum API 30. Debug APK'lar derlendi. Gerçek telefon ve saat kabulü bekliyor.
+Galaxy Watch8 üzerinden Android telefonun ekranını görüntüleyen ve dokunma, kaydırma, geri işlemlerini ileten kişisel MVP. Android ve Wear OS için minimum API 30. Debug APK'lar derlendi. Galaxy Watch8 ve Samsung telefonda ilk eşleşme doğrulandı. Canlı yayın ve kontrol kabulü bekliyor.
 
 ## Kurulum
 

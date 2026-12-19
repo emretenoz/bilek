@@ -11,7 +11,9 @@ import java.security.cert.CertificateException
 import java.security.spec.ECGenParameterSpec
 import javax.net.ssl.*
 
-private const val ALIAS = "bilek-v1"
+internal const val TLS_KEY_ALIAS = "bilek-tls-v2"
+// Conscrypt signs an already hashed handshake transcript through Android Keystore.
+internal fun tlsDigests() = arrayOf(DIGEST_NONE,DIGEST_SHA256,DIGEST_SHA384,DIGEST_SHA512)
 private fun fingerprint(cert:X509Certificate) = MessageDigest.getInstance("SHA-256")
     .digest(cert.publicKey.encoded).joinToString("") { "%02x".format(it) }
 
@@ -22,11 +24,11 @@ class Identity(context:Context) {
     fun forget() { prefs.edit().clear().commit() }
     @Synchronized private fun keys():KeyStore {
         val store=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        if (!store.containsAlias(ALIAS)) {
+        if (!store.containsAlias(TLS_KEY_ALIAS)) {
             KeyPairGenerator.getInstance(KEY_ALGORITHM_EC,"AndroidKeyStore").apply {
-                initialize(KeyGenParameterSpec.Builder(ALIAS,PURPOSE_SIGN or PURPOSE_VERIFY)
+                initialize(KeyGenParameterSpec.Builder(TLS_KEY_ALIAS,PURPOSE_SIGN or PURPOSE_VERIFY)
                     .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                    .setDigests(DIGEST_SHA256,DIGEST_SHA384,DIGEST_SHA512).build())
+                    .setDigests(*tlsDigests()).build())
                 generateKeyPair()
             }
         }
@@ -38,8 +40,8 @@ class Identity(context:Context) {
         val saved=pin
         check(pairing==(saved==null))
         val store=keys()
-        val cert=store.getCertificate(ALIAS) as X509Certificate
-        val key=store.getKey(ALIAS,null) as PrivateKey
+        val cert=store.getCertificate(TLS_KEY_ALIAS) as X509Certificate
+        val key=store.getKey(TLS_KEY_ALIAS,null) as PrivateKey
         val socket=Credentials(cert,key).handshake(raw,client,saved,pairing)
         val remote=fingerprint(socket.session.peerCertificates.first() as X509Certificate)
         check(trusted(saved,remote,pairing))
@@ -62,11 +64,11 @@ internal class Credentials(private val cert:X509Certificate,private val key:Priv
         val km=object:X509ExtendedKeyManager() {
             override fun getPrivateKey(alias:String?)=key
             override fun getCertificateChain(alias:String?)=arrayOf(cert)
-            override fun getClientAliases(t:String?,i:Array<out Principal>?)=arrayOf(ALIAS)
-            override fun getServerAliases(t:String?,i:Array<out Principal>?)=arrayOf(ALIAS)
-            override fun chooseClientAlias(t:Array<out String>?,i:Array<out Principal>?,s:Socket?)=ALIAS
+            override fun getClientAliases(t:String?,i:Array<out Principal>?)=arrayOf(TLS_KEY_ALIAS)
+            override fun getServerAliases(t:String?,i:Array<out Principal>?)=arrayOf(TLS_KEY_ALIAS)
+            override fun chooseClientAlias(t:Array<out String>?,i:Array<out Principal>?,s:Socket?)=TLS_KEY_ALIAS
             override fun chooseServerAlias(t:String?,i:Array<out Principal>?,s:Socket?)=
-                if (t=="EC") ALIAS else null
+                if (t=="EC") TLS_KEY_ALIAS else null
         }
         val trust=object:X509TrustManager {
             override fun getAcceptedIssuers()=emptyArray<X509Certificate>()

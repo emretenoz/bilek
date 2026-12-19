@@ -1,6 +1,6 @@
 # Gerçek cihaz kabul listesi
 
-Tüm satırlar bekliyor. Telefon ve saat modeli, işletim sistemi, APK sürümü, ağ türü ve gözlenen sonucu kaydedin. Denemelerde hassas içerik kullanmayın.
+0.1.1 ile kurulum, açılış ve ilk eşleşme doğrulandı. Diğer denemeler bekliyor. Telefon ve saat modeli, işletim sistemi, APK sürümü, ağ türü ve gözlenen sonucu kaydedin. Denemelerde hassas içerik kullanmayın.
 
 | Deneme | Beklenen sonuç |
 |---|---|

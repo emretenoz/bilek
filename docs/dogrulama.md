@@ -14,3 +14,8 @@ Son komut `./gradlew clean :phone:lintDebug :wear:lintDebug :link:lintDebug --no
 Lint üç modülde sıfır hata verdi. 13 uyarı arasında özel X509TrustManager, yedekleme kuralları, Wear gezinmesi ve erişilebilirlik bulunuyor. Sabitlenmiş eş anahtarı denetimi için özel doğrulayıcı kullanılıyor. Bu çalışma bağımsız bir güvenlik denetimi değildir.
 
 Her APK apksigner ile doğrulandı. Paket adı com.etenoz.bilek, minSdk 30 ve hedef 36. Ortak debug imzası üretim dağıtımı için uygun değildir. ADB listesi boş döndü. Cihaz kurulumu ve uçtan uca kabul yapılmadı. FPS ve gecikme hedefleri ölçülmedi. [Cihaz testleri](cihaz-testi.md)
+
+## 0.1.1 • Galaxy Watch8 eşleştirme düzeltmesi
+SM-S942B ve SM-L330 üzerinde önceki sürümün Bluetooth bağlantısı kurulurken Android Keystore imzalama aşamasında INCOMPATIBLE_DIGEST hatası oluştu. Conscrypt'in önceden hesaplanmış TLS özetini imzalayabilmesi için yeni anahtar takma adı ve DIGEST_NONE yetkisi kullanıldı. TLS 1.3 ve karşılıklı açık anahtar doğrulaması korunuyor.
+
+Temiz derleme, lint ve 26 otomatik test geçti. Her iki cihazda 0.1.1 kurulumu ve açılışı doğrulandı. Telefon eşleşmeyi bildirdi, saat paylaşım bekleme durumuna geçti. Ekran paylaşımı, kontrol ve bağlantı geçişleri bu doğrulamaya dahil değil.
