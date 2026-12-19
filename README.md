@@ -2,12 +2,21 @@
 
 Bilek, Android telefonun ekranını Galaxy Watch’ta gösterir. Saatten bir düğmeye dokunabilir, listeyi kaydırabilir veya telefonda geri gidebilirsin. Yayın yerel ağda çalışır ve internet bağlantısı gerektirmez.
 
+## APK indir · 0.1.2
+
+| Cihaz | İndirme bağlantısı |
+|---|---|
+| Android telefon | [Telefon APK’sını indir](https://github.com/emretenoz/bilek/releases/download/v0.1.2/Bilek-0.1.2-phone-debug.apk) |
+| Galaxy Watch (Wear OS) | [Saat APK’sını indir](https://github.com/emretenoz/bilek/releases/download/v0.1.2/Bilek-0.1.2-wear-debug.apk) |
+
+Her cihaza yalnızca kendi APK’sını yükleyin. Bunlar kişisel test için hazırlanmış debug paketleridir. [Sürüm notları](https://github.com/emretenoz/bilek/releases/tag/v0.1.2) · [SHA-256 dosyası](https://github.com/emretenoz/bilek/releases/download/v0.1.2/SHA256SUMS.txt)
+
 **Cihaz durumu** · Samsung SM-S942B ve Galaxy Watch8 (SM-L330) üzerinde eşleştirme ve canlı görüntü doğrulandı. 0.1.2 iki cihaza da kuruldu. Bu sürümün gerçek kare hızı, gecikmesi ve pil tüketimi henüz ölçülmedi. [Doğrulama kaydı](docs/dogrulama.md) · [Cihaz testleri](docs/cihaz-testi.md)
 
 <a id="ilk-baglanti"></a>
 ## İlk bağlantı
 
-Telefon ve saat için ayrı uygulamalar gerekir. APK’lar henüz kurulu değilse önce [derleme ve kurulum](#kurulum) bölümünü izleyin.
+Telefon ve saat için ayrı uygulamalar gerekir. Hazır APK’ları indirdiyseniz [kurulum bölümündeki](#kurulum) derleme adımını atlayabilirsiniz.
 
 1. **Telefonda** Bilek’i açın ve **Saat eşleştir** seçeneğine dokunun. Yakındaki cihazlar iznini verin. Paylaşımı bildirimden durdurabilmek için bildirimlere izin verin.
 2. **Saatte** Bilek’i açın, **Telefon bul** seçeneğine dokunun ve Bluetooth ile eşleşmiş telefonunuzu seçin.
