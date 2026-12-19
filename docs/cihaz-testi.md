@@ -2,7 +2,7 @@
 
 ## Gözlenen sonuçlar
 
-| Sürüm | Samsung SM-S942B ve Galaxy Watch8 SM-L330 |
+| Sürüm | Samsung telefon ve Galaxy Watch8 |
 |---|---|
 | 0.1.1 | Eşleşme, canlı görüntü ve Bluetooth’tan Wi-Fi’a geçiş gözlendi. |
 | 0.1.2 | İki cihazda kurulum ve açılış doğrulandı. Eş kayıtları korundu. Saatte yakınlaştırma denendi. |

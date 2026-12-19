@@ -20,7 +20,7 @@ Lint üç modülde sıfır hata verdi. 13 uyarı arasında özel X509TrustManage
 Her APK apksigner ile doğrulandı. Paket adı com.etenoz.bilek, minSdk 30 ve hedef 36. Ortak debug imzası üretim dağıtımı için uygun değildir. İlk derlemede ADB listesi boştu. Sonraki cihaz denemeleri aşağıda sürüm bazında kaydedildi. FPS ve gecikme hedefleri ölçülmedi. [Cihaz testleri](cihaz-testi.md)
 
 ## 0.1.1 • Galaxy Watch8 eşleştirme düzeltmesi
-SM-S942B ve SM-L330 üzerinde önceki sürümün Bluetooth bağlantısı kurulurken Android Keystore imzalama aşamasında INCOMPATIBLE_DIGEST hatası oluştu. Conscrypt'in önceden hesaplanmış TLS özetini imzalayabilmesi için yeni anahtar takma adı ve DIGEST_NONE yetkisi kullanıldı. TLS 1.3 ve karşılıklı açık anahtar doğrulaması korunuyor.
+Samsung telefon ve Galaxy Watch8 üzerinde önceki sürümün Bluetooth bağlantısı kurulurken Android Keystore imzalama aşamasında INCOMPATIBLE_DIGEST hatası oluştu. Conscrypt'in önceden hesaplanmış TLS özetini imzalayabilmesi için yeni anahtar takma adı ve DIGEST_NONE yetkisi kullanıldı. TLS 1.3 ve karşılıklı açık anahtar doğrulaması korunuyor.
 
 Temiz derleme, lint ve 26 otomatik test geçti. Her iki cihazda 0.1.1 kurulumu ve açılışı doğrulandı. Telefon eşleşmeyi bildirdi, saat paylaşım bekleme durumuna geçti. Ardından telefonda MediaProjection ve erişilebilirlik servislerinin etkin olduğu görüldü. Saatte canlı görüntü kullanıcı tarafından doğrulandı. Kayıtlarda önce Bluetooth ile 111×240, ardından Wi-Fi ile 222×480 yakalama görüldü. Küçük görüntü ve hissedilen gecikme 0.1.2 değişikliklerine yol açtı.
 
