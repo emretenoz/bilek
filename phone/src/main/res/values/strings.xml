@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Bilek</string>
+    <string name="control_description">Yalnızca paylaşım sırasında eşlenen saatten dokunma, kaydırma ve geri hareketlerini uygular.</string>
 </resources>
